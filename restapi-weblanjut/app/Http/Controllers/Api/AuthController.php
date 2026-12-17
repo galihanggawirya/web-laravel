@@ -26,7 +26,7 @@ class AuthController extends Controller
             'password' => bcrypt($val['password'])
         ]);
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        $token = $this->createUserToken($user);
         return response()->json([
             'success' => true,
             'token' => $token,
@@ -47,7 +47,7 @@ class AuthController extends Controller
             ], 401);
         }
         $user = Auth::user();
-        $token = $user->createToken('api-token')->plainTextToken;
+        $token = $this->createUserToken($user);
         return response()->json([
             'success'=> true,
             'token'=> $token,
@@ -70,5 +70,13 @@ class AuthController extends Controller
             'success'=> true,
             'data'=> $request->user(),
         ]);
+    }
+
+    /**
+     * Issue a personal access token for the given user.
+     */
+    private function createUserToken(User $user): string
+    {
+        return $user->createToken('api-token')->plainTextToken;
     }
 }
